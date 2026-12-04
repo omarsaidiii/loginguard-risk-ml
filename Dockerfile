@@ -8,7 +8,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # 2. Backend: the frontend is embedded as static resources, one artifact serves both
-FROM eclipse-temurin:21.0.13_9-jdk-alpine AS backend
+FROM eclipse-temurin:21.0.13.1_2-jdk-alpine AS backend
 WORKDIR /workspace
 COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
@@ -19,7 +19,7 @@ COPY --from=frontend /app/dist src/main/resources/static
 RUN ./mvnw -B -q -DskipTests package && cp target/loginguard-*.jar app.jar
 
 # 3. Runtime: JRE only, non-root, read-only binary
-FROM eclipse-temurin:21.0.13_9-jre-alpine
+FROM eclipse-temurin:21.0.13.1_2-jre-alpine
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app -H -s /sbin/nologin app
 COPY --from=backend /workspace/app.jar /app/app.jar
 USER 10001:10001
